@@ -27,11 +27,12 @@ enum UserRole {
 
 // for talents
 enum ApplicationStatus { 
+  INTERESTED //talent can apply to a casting they didn't match with if client approves --> invited
   INVITED // automatically by matching
-  DECLINED
-  SUBMITTED
-  REJECTED
-  ACCEPTED
+  DECLINED //talent declined the client's AUTOMATIC BY MATCHING invitation
+  SUBMITTED //talent submitted
+  REJECTED // final - client didn't hire the talent
+  ACCEPTED //final - role landed
 }
 
 enum Gender {
@@ -257,6 +258,7 @@ model CastingRole {
   feeInZl Int
   shootingDays DateTime[] @db.Date @default([])
   sceneDescription String?
+  requiresSelfTape Boolean @default(true)
   applications Application[] 
   
   createdAt DateTime @default(now())
@@ -271,7 +273,7 @@ model Application {
   talentId String
   talent TalentProfile @relation(fields:[talentId], references:[userId], onDelete: Cascade)
   status ApplicationStatus
-  isFavorite Boolean @default(false)
+  isFavorite Boolean @default(false) //to be marked by client
   submissionUrl String?
   newSlateUrl String?
 
