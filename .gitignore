@@ -2,7 +2,8 @@
 .env
 
 
-
+# Decrypt password script
+/backend/scripts/resetPassword.js
 
 # Node(copied!!!) {
 # Logs
