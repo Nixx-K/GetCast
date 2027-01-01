@@ -5,7 +5,7 @@ import { earliestPossibleShootingDay, getAgeFromBirthDate } from "../utils/dates
 import { validateRole } from '../controllers/roleController.js';
 import { ApplicationStatus } from "@prisma/client"; // for viewCastingApplications
 
-//TODO: protect middleware!!!!!! && rolemapping possibly for castingc creation? tho i dont see how it's neccessary
+
 
 /*
 CLIENT
@@ -326,7 +326,7 @@ const viewAllCurrentCastings = async (req,res) => { //Allows Talents to view all
     try {
         const { section } = req.query;
         if (section !== undefined && section !== "invited") {
-            return res.status(400).json({ error: 'Parametr section może mieć wartość "invited"' });
+            return res.status(400).json({ error: 'Podano zły parametr section. Poprawna wartość to "invited"' });
         }
 
         const talentId = req.user.id;

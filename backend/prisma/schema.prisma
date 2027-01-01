@@ -177,6 +177,8 @@ model User {
   password String
   role UserRole
 
+  passwordChangedAt DateTime?
+
   createdAt DateTime @default(now())
 
   talentProfile TalentProfile?
@@ -281,6 +283,8 @@ model Application {
   updatedAt DateTime @updatedAt
 
   @@unique([roleId, talentId]) //one application for a role per talent
+  // DB rule (raw SQL migration "one_accepted_per_role"): at most one ACCEPTED application per roleId 
+  //under 20261231015500_one_accept_per_role
   @@index([talentId])
 }
 

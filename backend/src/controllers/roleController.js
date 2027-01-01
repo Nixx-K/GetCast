@@ -1,3 +1,4 @@
+import { prisma } from "../config/db.js";
 import {RoleType, Gender, AdditionalSkills} from "@prisma/client";
 
 /*
@@ -5,6 +6,8 @@ TALEnt
 
 POST /roles/:id/interest
 */
+
+const MAX_OPEN_INTEREST_REQUESTS = 10;
 
 const validateRole = (r) => { //Upon creation - used in castingController.js
 
@@ -53,7 +56,58 @@ const validateRole = (r) => { //Upon creation - used in castingController.js
     return null;
 };
 
-export {validateRole};
+
+
+//Talent asks to be considered for a role they were not invited to --> if accepted by client, they can submit a selftape (or just profile, if requiresselftape is false)
+const showInterest = async (req, res) => {
+    try {
+        const role = await prisma.castingRole.findUnique({
+            where: { id: req.params.id },
+            select: { id: true, casting: { select: { applicationDeadline: true } } },
+        });
+        if (!role) return res.status(404).json({ error: "Nie znaleziono roli" });
+
+        if (role.casting.applicationDeadline <= new Date()) {
+            return res.status(400).json({ error: "Deadline tego castingu już minął" });
+        }
+
+        const talent = await prisma.talentProfile.findUnique({
+            where: { userId: req.user.id },
+            select: { userId: true },
+        });
+        if (!talent) return res.status(403).json({ error: "Wymagany jest profil talentu" });
+
+        //so talent can't spam castings
+        const openRequests = await prisma.application.count({
+            where: {
+                talentId: req.user.id,
+                status: "INTERESTED",
+                role: { casting: { applicationDeadline: { gt: new Date() } } },
+            },
+        });
+        if (openRequests >= MAX_OPEN_INTEREST_REQUESTS) {
+            return res.status(400).json({
+                error: `Możesz mieć maksymalnie ${MAX_OPEN_INTEREST_REQUESTS} oczekujących próśb o zaakceptowanie`,
+            });
+        }
+
+        const application = await prisma.application.create({
+            data: { roleId: role.id, talentId: req.user.id, status: "INTERESTED" },
+            select: { id: true, status: true },
+        });
+
+        return res.status(201).json({ status: "Success", data: { application } });
+    } catch (err) {
+        //unique pair (roleId, talentId): the talent already has an application for this role
+        if (err.code === "P2002") {
+            return res.status(409).json({ error: "Masz już aplikację do tej roli" });
+        }
+        console.error(err);
+        return res.status(500).json({ error: "Nie udało się zgłosić zainteresowania" });
+    }
+};
+
+export {validateRole, showInterest};
 
 /*
 model CastingRole {
