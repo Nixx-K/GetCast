@@ -5,6 +5,9 @@
 # Decrypt password script
 /backend/scripts/resetPassword.js
 
+#db backups
+backups/
+
 # Node(copied!!!) {
 # Logs
 logs
