@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "one_accepted_per_role" ON "Application"("roleId") WHERE "status" = 'ACCEPTED';

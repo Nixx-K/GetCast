@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "postinstall": "prisma skills sync || exit 0",
     "seed:pepsicastings": "node scripts/seed.js",
-    "reset:password": "node scripts/resetPassword.js pepsi1@mail.com NewPepsiPass!@#123"
+    "reset:pepsipassword": "node scripts/resetPassword.js pepsi1@mail.com NewPepsiPass!@#123",
+    "reset:weronikapassword": "node scripts/resetPassword.js weronikak@mail.com 2134$$haslonikak"
   },
   "keywords": [],
   "author": "",

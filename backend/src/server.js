@@ -8,6 +8,7 @@ import castingRoutes from './routes/castingRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import meRoutes from './routes/meRoutes.js';
+import roleRoutes from './routes/roleRoutes.js';
 
 config();
 connectDB();
@@ -24,6 +25,7 @@ app.use("/auth", authRoutes);
 app.use("/castings", castingRoutes);
 app.use("/applications", applicationRoutes);
 app.use("/me", meRoutes);
+app.use("/roles", roleRoutes);
 
 const PORT = 5001;
 const server = app.listen(PORT, () =>  {
